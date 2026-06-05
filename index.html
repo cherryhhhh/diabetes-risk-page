@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>糖尿病患病几率评估站</title>
+  <style>
+    :root {
+      --bg: #dff1c7;
+      --bg-warm: #f3f9dd;
+      --leaf: #69a93c;
+      --leaf-deep: #3f842a;
+      --grass: #77bf47;
+      --sun: #ffd86b;
+      --ink: #23311d;
+      --muted: #75816c;
+      --cloud: #effbdc;
+      --cloud-edge: #b8d987;
+      --white: #fffef7;
+      --shadow: 0 18px 42px rgba(82, 116, 46, 0.18);
+      --warning: #a4522d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 230, 139, 0.32) 0 13%, transparent 14%),
+        radial-gradient(circle at 88% 12%, rgba(255, 255, 247, 0.58) 0 10%, transparent 11%),
+        linear-gradient(180deg, var(--bg-warm), var(--bg));
+      color: var(--ink);
+      font-family: "Comic Sans MS", "Marker Felt", "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      line-height: 1.6;
+    }
+
+    .garden {
+      position: fixed;
+      inset: auto 0 0;
+      height: 92px;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 8% 100%, rgba(93, 153, 52, 0.28) 0 36%, transparent 37%),
+        radial-gradient(ellipse at 27% 108%, rgba(109, 176, 65, 0.32) 0 34%, transparent 35%),
+        radial-gradient(ellipse at 61% 104%, rgba(93, 153, 52, 0.28) 0 34%, transparent 35%),
+        radial-gradient(ellipse at 84% 108%, rgba(109, 176, 65, 0.32) 0 35%, transparent 36%);
+      opacity: 0.75;
+    }
+
+    .page {
+      position: relative;
+      width: min(1060px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 66px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 190px;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 22px;
+      padding: 24px;
+      border-radius: 8px;
+      background: rgba(255, 254, 247, 0.58);
+      box-shadow: var(--shadow);
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--leaf-deep);
+      font-size: clamp(32px, 6vw, 58px);
+      line-height: 1.08;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-shadow: 2px 3px 0 rgba(255, 255, 255, 0.84);
+    }
+
+    .intro {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      font-size: 15px;
+    }
+
+    .bear-scene,
+    .question-art,
+    .bird-scene {
+      display: grid;
+      place-items: center;
+    }
+
+    .bear {
+      position: relative;
+      width: 158px;
+      height: 168px;
+    }
+
+    .bear-ear {
+      position: absolute;
+      top: 10px;
+      width: 43px;
+      height: 43px;
+      border: 5px solid #5f4324;
+      border-radius: 50%;
+      background: #c99455;
+    }
+
+    .bear-ear.left {
+      left: 19px;
+    }
+
+    .bear-ear.right {
+      right: 19px;
+    }
+
+    .bear-head {
+      position: absolute;
+      top: 28px;
+      left: 18px;
+      width: 122px;
+      height: 104px;
+      border: 5px solid #5f4324;
+      border-radius: 48% 48% 45% 45%;
+      background: #d9a563;
+    }
+
+    .bear-face {
+      position: absolute;
+      left: 32px;
+      bottom: 10px;
+      width: 58px;
+      height: 42px;
+      border-radius: 50%;
+      background: #f6dcb6;
+    }
+
+    .bear-eye {
+      position: absolute;
+      top: 31px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #2f2116;
+    }
+
+    .bear-eye.left {
+      left: 33px;
+    }
+
+    .bear-eye.right {
+      right: 31px;
+      height: 4px;
+      border-radius: 8px;
+      animation: wink 2.8s infinite;
+    }
+
+    .bear-nose {
+      position: absolute;
+      left: 52px;
+      top: 62px;
+      width: 19px;
+      height: 14px;
+      border-radius: 50%;
+      background: #382517;
+    }
+
+    .bear-smile {
+      position: absolute;
+      left: 54px;
+      top: 78px;
+      width: 18px;
+      height: 9px;
+      border-bottom: 3px solid #382517;
+      border-radius: 0 0 18px 18px;
+    }
+
+    .bear-body {
+      position: absolute;
+      left: 29px;
+      bottom: 1px;
+      width: 100px;
+      height: 68px;
+      border: 5px solid #5f4324;
+      border-radius: 42px 42px 34px 34px;
+      background: #c99455;
+    }
+
+    .medkit {
+      position: absolute;
+      left: 47px;
+      bottom: 17px;
+      width: 72px;
+      height: 49px;
+      border: 4px solid #215f38;
+      border-radius: 8px;
+      background: #76c45b;
+      z-index: 2;
+    }
+
+    .medkit::before {
+      content: "";
+      position: absolute;
+      left: 22px;
+      top: -15px;
+      width: 25px;
+      height: 13px;
+      border: 4px solid #215f38;
+      border-bottom: 0;
+      border-radius: 8px 8px 0 0;
+      background: #76c45b;
+    }
+
+    .medkit::after {
+      content: "+";
+      position: absolute;
+      inset: 2px 0 0;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 40px;
+      text-align: center;
+    }
+
+    .questions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .cloud-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 116px;
+      gap: 12px;
+      min-height: 244px;
+      padding: 31px 24px 24px;
+      border: 2px solid var(--cloud-edge);
+      border-radius: 42px;
+      background: var(--cloud);
+      box-shadow: var(--shadow);
+    }
+
+    .cloud-card::before,
+    .cloud-card::after {
+      content: "";
+      position: absolute;
+      top: -16px;
+      border-radius: 999px;
+      background: var(--cloud);
+      border-top: 2px solid var(--cloud-edge);
+    }
+
+    .cloud-card::before {
+      left: 38px;
+      width: 92px;
+      height: 46px;
+    }
+
+    .cloud-card::after {
+      left: 112px;
+      width: 128px;
+      height: 56px;
+    }
+
+    .cloud-card h2 {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 15px;
+      color: #161c13;
+      font-size: 20px;
+      line-height: 1.35;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .options {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 10px;
+    }
+
+    .leaf-option {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 42px;
+      padding: 8px 10px;
+      color: #25351e;
+      cursor: pointer;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      font-size: 15px;
+    }
+
+    .leaf-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .leaf-mark {
+      position: relative;
+      width: 28px;
+      height: 18px;
+      flex: 0 0 28px;
+      border: 2px solid var(--leaf-deep);
+      border-radius: 100% 0 100% 0;
+      background: #9bd46d;
+      transform: rotate(-22deg);
+      transition: background-color 160ms ease, transform 160ms ease, filter 160ms ease;
+    }
+
+    .leaf-mark::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 8px;
+      width: 19px;
+      height: 2px;
+      border-radius: 2px;
+      background: rgba(36, 96, 35, 0.52);
+      transform: rotate(17deg);
+    }
+
+    .leaf-option:hover .leaf-mark {
+      transform: rotate(-16deg) scale(1.08);
+    }
+
+    .leaf-option input:checked + .leaf-mark {
+      background: var(--leaf-deep);
+      filter: saturate(1.2);
+      animation: leafFlash 420ms ease;
+    }
+
+    .leaf-option input:checked ~ .option-text {
+      color: #173f18;
+      font-weight: 700;
+    }
+
+    .question-art {
+      position: relative;
+      z-index: 1;
+      min-width: 0;
+    }
+
+    .art-bubble {
+      width: 98px;
+      height: 98px;
+      border: 3px solid #6ea44d;
+      border-radius: 50%;
+      background: #fffef7;
+      box-shadow: inset 0 -9px 0 rgba(118, 196, 91, 0.18);
+    }
+
+    .art-age {
+      position: relative;
+    }
+
+    .art-age::before {
+      content: "45+";
+      position: absolute;
+      inset: 19px 0 0;
+      color: #4c8b2f;
+      font-size: 30px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .art-family::before,
+    .art-thirst::before,
+    .art-urination::before,
+    .art-weight::before,
+    .art-exercise::before,
+    .art-diet::before,
+    .art-glucose::before {
+      position: absolute;
+      display: block;
+      width: 98px;
+      text-align: center;
+      font-size: 38px;
+      line-height: 90px;
+    }
+
+    .art-family,
+    .art-thirst,
+    .art-urination,
+    .art-weight,
+    .art-exercise,
+    .art-diet,
+    .art-glucose {
+      position: relative;
+    }
+
+    .art-family::before {
+      content: "家";
+      color: #6f8e3e;
+      font-weight: 900;
+    }
+
+    .art-thirst::before {
+      content: "水";
+      color: #4b9ac6;
+      font-weight: 900;
+    }
+
+    .art-urination::before {
+      content: "滴";
+      color: #4b9ac6;
+      font-weight: 900;
+    }
+
+    .art-weight::before {
+      content: "";
+      left: 18px;
+      top: 14px;
+      width: 60px;
+      height: 58px;
+      border: 3px solid #5b8c3a;
+      border-radius: 16px;
+      background: #e8f4d5;
+    }
+
+    .art-weight::after {
+      content: "68";
+      position: absolute;
+      left: 30px;
+      top: 24px;
+      color: #4a7c2d;
+      font-family: Arial, sans-serif;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .art-exercise::before {
+      content: "跑";
+      color: #78a935;
+      font-weight: 900;
+    }
+
+    .art-diet::before {
+      content: "甜";
+      color: #d48c37;
+      font-weight: 900;
+    }
+
+    .art-glucose::before {
+      content: "糖";
+      color: #d56d61;
+      font-weight: 900;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      margin: 30px 0 14px;
+    }
+
+    .submit-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: min(340px, 100%);
+      min-height: 56px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--grass);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 12px 24px rgba(69, 132, 40, 0.25);
+      transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .sun-icon {
+      position: relative;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      border: 3px solid #d69f20;
+      border-radius: 50%;
+      background: var(--sun);
+    }
+
+    .sun-icon::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 8px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #6b5115;
+      box-shadow: 10px 0 0 #6b5115;
+    }
+
+    .sun-icon::after {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 15px;
+      width: 11px;
+      height: 6px;
+      border-bottom: 2px solid #6b5115;
+      border-radius: 0 0 12px 12px;
+    }
+
+    .submit-button:hover {
+      background: #5fa736;
+      transform: translateY(-1px);
+      box-shadow: 0 15px 28px rgba(69, 132, 40, 0.32);
+    }
+
+    .submit-button:focus-visible,
+    .leaf-option:focus-within {
+      outline: 3px solid rgba(91, 151, 48, 0.28);
+      outline-offset: 3px;
+    }
+
+    .message {
+      min-height: 24px;
+      margin: 0 0 18px;
+      color: var(--warning);
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      font-size: 15px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .result-area {
+      min-height: 230px;
+      display: grid;
+      place-items: start center;
+    }
+
+    .result-card {
+      position: relative;
+      width: min(760px, 100%);
+      margin-top: 12px;
+      padding: 34px 118px 30px 38px;
+      border: 3px solid var(--leaf);
+      border-radius: 8px;
+      background: var(--white);
+      box-shadow: var(--shadow);
+      animation: popIn 260ms ease-out;
+    }
+
+    .result-card::before {
+      content: "";
+      position: absolute;
+      inset: -17px;
+      border: 5px solid transparent;
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 9% 22%, var(--leaf) 0 7px, transparent 8px),
+        radial-gradient(circle at 22% 4%, var(--leaf-deep) 0 5px, transparent 6px),
+        radial-gradient(circle at 42% 100%, var(--leaf) 0 7px, transparent 8px),
+        radial-gradient(circle at 69% 2%, var(--leaf-deep) 0 5px, transparent 6px),
+        radial-gradient(circle at 91% 70%, var(--leaf) 0 7px, transparent 8px);
+      pointer-events: none;
+    }
+
+    .result-card::after {
+      content: "";
+      position: absolute;
+      inset: -11px;
+      border: 3px solid rgba(74, 132, 45, 0.58);
+      border-radius: 15px;
+      pointer-events: none;
+    }
+
+    .result-card strong {
+      position: relative;
+      display: block;
+      z-index: 1;
+      color: #172114;
+      font-size: clamp(24px, 4.2vw, 35px);
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
+    .result-card p {
+      position: relative;
+      z-index: 1;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      font-size: 14px;
+    }
+
+    .bird-scene {
+      position: absolute;
+      right: 22px;
+      top: 25px;
+      width: 96px;
+      height: 104px;
+      z-index: 1;
+    }
+
+    .bird {
+      position: absolute;
+      right: 6px;
+      top: 3px;
+      width: 58px;
+      height: 42px;
+      border: 3px solid #2f7727;
+      border-radius: 56% 44% 50% 50%;
+      background: #79c95b;
+      transform: rotate(-8deg);
+    }
+
+    .bird::before {
+      content: "";
+      position: absolute;
+      right: -10px;
+      top: 12px;
+      border-left: 12px solid #e7a63e;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+    }
+
+    .bird::after {
+      content: "";
+      position: absolute;
+      left: 15px;
+      top: 9px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #173f18;
+    }
+
+    .bird-wing {
+      position: absolute;
+      left: 13px;
+      top: 17px;
+      width: 24px;
+      height: 17px;
+      border-radius: 50%;
+      background: #4da33f;
+      transform: rotate(18deg);
+    }
+
+    .note {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 88px;
+      min-height: 50px;
+      padding: 7px 8px;
+      border: 2px solid #caa654;
+      border-radius: 6px;
+      background: #fff1b7;
+      color: #5d7028;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      font-size: 11px;
+      line-height: 1.25;
+      text-align: center;
+      transform: rotate(4deg);
+    }
+
+    @keyframes wink {
+      0%, 86%, 100% {
+        height: 10px;
+      }
+      90%, 95% {
+        height: 4px;
+      }
+    }
+
+    @keyframes leafFlash {
+      0% {
+        background: #b8ec83;
+        transform: rotate(-22deg) scale(1);
+      }
+      48% {
+        background: #2e741e;
+        transform: rotate(-16deg) scale(1.16);
+      }
+      100% {
+        background: var(--leaf-deep);
+        transform: rotate(-22deg) scale(1);
+      }
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @media (max-width: 820px) {
+      .hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .bear-scene {
+        order: -1;
+      }
+
+      .questions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .page {
+        width: min(100% - 22px, 1060px);
+        padding-top: 16px;
+      }
+
+      .hero {
+        padding: 18px 14px;
+      }
+
+      .cloud-card {
+        grid-template-columns: 1fr;
+        min-height: auto;
+        padding: 30px 17px 18px;
+      }
+
+      .question-art {
+        display: none;
+      }
+
+      .result-card {
+        padding: 28px 18px 128px;
+      }
+
+      .bird-scene {
+        top: auto;
+        right: 18px;
+        bottom: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="garden" aria-hidden="true"></div>
+
+  <main class="page">
+    <header class="hero">
+      <div>
+        <h1>糖尿病患病几率评估站</h1>
+        <p class="intro">请完成下面的小选择题，和小熊一起温柔地了解自己的健康风险。</p>
+      </div>
+      <div class="bear-scene" aria-hidden="true">
+        <div class="bear">
+          <span class="bear-ear left"></span>
+          <span class="bear-ear right"></span>
+          <span class="bear-body"></span>
+          <span class="bear-head">
+            <span class="bear-face"></span>
+            <span class="bear-eye left"></span>
+            <span class="bear-eye right"></span>
+            <span class="bear-nose"></span>
+            <span class="bear-smile"></span>
+          </span>
+          <span class="medkit"></span>
+        </div>
+      </div>
+    </header>
+
+    <form id="assessmentForm" novalidate>
+      <section class="questions" aria-label="糖尿病风险评估题目">
+        <article class="cloud-card">
+          <div>
+            <h2>您的年龄落在哪个小树圈？</h2>
+            <div class="options">
+              <label class="leaf-option"><input type="radio" name="age" value="0"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">30 岁以下</span></label>
+              <label class="leaf-option"><input type="radio" name="age" value="1"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">30-44 岁</span></label>
+              <label class="leaf-option"><input type="radio" name="age" value="2"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">45-59 岁</span></label>
+              <label class="leaf-option"><input type="radio" name="age" value="3"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">60 岁及以上</span></label>
+            </div>
+          </div>
+          <div class="question-art"><span class="art-bubble art-age" aria-hidden="true"></span></div>
+        </article>
+
+        <article class="cloud-card">
+          <div>
+            <h2>家里有没有糖尿病的小线索？</h2>
+            <div class="options">
+              <label class="leaf-option"><input type="radio" name="family" value="0"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">没有</span></label>
+              <label class="leaf-option"><input type="radio" name="family" value="2"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">不太确定</span></label>
+              <label class="leaf-option"><input type="radio" name="family" value="4"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">有直系亲属患病</span></label>
+            </div>
+          </div>
+          <div class="question-art"><span class="art-bubble art-family" aria-hidden="true"></span></div>
+        </article>
+
+        <article class="cloud-card">
+          <div>
+            <h2>最近总想喝水的频率高吗？</h2>
+            <div class="options">
+              <label class="leaf-option"><input type="radio" name="thirst" value="0"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">很少或没有</span></label>
+              <label class="leaf-option"><input type="radio" name="thirst" value="2"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">偶尔会</span></label>
+              <label class="leaf-option"><input type="radio" name="thirst" value="4"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">经常觉得口渴</span></label>
+            </div>
+          </div>
+          <div class="question-art"><span class="art-bubble art-thirst" aria-hidden="true"></span></div>
+        </article>
+
+        <article class="cloud-card">
+          <div>
+            <h2>跑厕所的次数有没有变多？</h2>
+            <div class="options">
+              <label class="leaf-option"><input type="radio" name="urination" value="0"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">没有明显变化</span></label>
+              <label class="leaf-option"><input type="radio" name="urination" value="2"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">偶尔增多</span></label>
+              <label class="leaf-option"><input type="radio" name="urination" value="4"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">明显变多</span></label>
+            </div>
+          </div>
+          <div class="question-art"><span class="art-bubble art-urination" aria-hidden="true"></span></div>
+        </article>
+
+        <article class="cloud-card">
+          <div>
+            <h2>体重秤上的数字最近调皮吗？</h2>
+            <div class="options">
+              <label class="leaf-option"><input type="radio" name="weight" value="0"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">基本在正常范围</span></label>
+              <label class="leaf-option"><input type="radio" name="weight" value="2"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">略高或近期增加</span></label>
+              <label class="leaf-option"><input type="radio" name="weight" value="4"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">明显超重或腹型肥胖</span></label>
+            </div>
+          </div>
+          <div class="question-art"><span class="art-bubble art-weight" aria-hidden="true"></span></div>
+        </article>
+
+        <article class="cloud-card">
+          <div>
+            <h2>每周运动的小火苗亮不亮？</h2>
+            <div class="options">
+              <label class="leaf-option"><input type="radio" name="exercise" value="0"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">每周规律运动 3 次及以上</span></label>
+              <label class="leaf-option"><input type="radio" name="exercise" value="2"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">偶尔动一动</span></label>
+              <label class="leaf-option"><input type="radio" name="exercise" value="4"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">基本不运动</span></label>
+            </div>
+          </div>
+          <div class="question-art"><span class="art-bubble art-exercise" aria-hidden="true"></span></div>
+        </article>
+
+        <article class="cloud-card">
+          <div>
+            <h2>爱吃甜食的频率高吗？</h2>
+            <div class="options">
+              <label class="leaf-option"><input type="radio" name="diet" value="0"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">甜食和甜饮较少</span></label>
+              <label class="leaf-option"><input type="radio" name="diet" value="2"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">偶尔吃一点</span></label>
+              <label class="leaf-option"><input type="radio" name="diet" value="4"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">经常吃甜食或喝甜饮</span></label>
+            </div>
+          </div>
+          <div class="question-art"><span class="art-bubble art-diet" aria-hidden="true"></span></div>
+        </article>
+
+        <article class="cloud-card">
+          <div>
+            <h2>有没有被提醒过血糖偏高？</h2>
+            <div class="options">
+              <label class="leaf-option"><input type="radio" name="glucose" value="0"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">没有</span></label>
+              <label class="leaf-option"><input type="radio" name="glucose" value="3"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">不确定或很久未检测</span></label>
+              <label class="leaf-option"><input type="radio" name="glucose" value="6"><span class="leaf-mark" aria-hidden="true"></span><span class="option-text">曾被提示偏高</span></label>
+            </div>
+          </div>
+          <div class="question-art"><span class="art-bubble art-glucose" aria-hidden="true"></span></div>
+        </article>
+      </section>
+
+      <div class="actions">
+        <button class="submit-button" type="submit"><span class="sun-icon" aria-hidden="true"></span><span>确认选项</span></button>
+      </div>
+
+      <p class="message" id="message" aria-live="polite"></p>
+    </form>
+
+    <section class="result-area" id="resultArea" aria-live="polite"></section>
+  </main>
+
+  <script>
+    const form = document.getElementById("assessmentForm");
+    const message = document.getElementById("message");
+    const resultArea = document.getElementById("resultArea");
+    const questionNames = ["age", "family", "thirst", "urination", "weight", "exercise", "diet", "glucose"];
+
+    function mapScoreToProbability(score) {
+      if (score <= 6) {
+        return 8 + Math.round(score * 2.5);
+      }
+
+      if (score <= 14) {
+        return 26 + Math.round((score - 7) * 4);
+      }
+
+      if (score <= 22) {
+        return 56 + Math.round((score - 15) * 3.5);
+      }
+
+      return Math.min(95, 81 + Math.round((score - 23) * 2.4));
+    }
+
+    function getResultDescription(probability) {
+      if (probability <= 25) {
+        return "小鸟看了看纸条：目前风险偏低，继续保持规律生活呀。";
+      }
+
+      if (probability <= 55) {
+        return "小鸟轻轻提醒：有一些风险信号，可以从饮食、运动和体检开始照顾自己。";
+      }
+
+      if (probability <= 80) {
+        return "小鸟认真点头：风险偏高，建议尽快做血糖检测并咨询医生。";
+      }
+
+      return "小鸟把纸条递近了一点：风险较高，请及时咨询专业医生并进一步检查。";
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const missingQuestion = questionNames.find((name) => {
+        return !form.querySelector(`input[name="${name}"]:checked`);
+      });
+
+      if (missingQuestion) {
+        message.textContent = "还有小叶子没选中哦，请完成所有题目后再确认。";
+        resultArea.innerHTML = "";
+        return;
+      }
+
+      const score = questionNames.reduce((total, name) => {
+        const selected = form.querySelector(`input[name="${name}"]:checked`);
+        return total + Number(selected.value);
+      }, 0);
+
+      const probability = mapScoreToProbability(score);
+      const description = getResultDescription(probability);
+
+      message.textContent = "";
+      resultArea.innerHTML = `
+        <div class="result-card">
+          <strong>您患糖尿病的可能性是：${probability}%</strong>
+          <p>${description}</p>
+          <p>此结果仅供参考，具体情况请咨询专业医生。</p>
+          <div class="bird-scene" aria-hidden="true">
+            <div class="bird"><span class="bird-wing"></span></div>
+            <div class="note">了解风险，健康生活，有需要就找医生帮忙呀。</div>
+          </div>
+        </div>
+      `;
+      resultArea.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  </script>
+</body>
+</html>
